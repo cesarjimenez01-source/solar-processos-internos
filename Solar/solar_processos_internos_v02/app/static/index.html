@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Solar — Processos Internos</title>
+  <link rel="manifest" href="/static/manifest.json">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<div class="wrap">
+  <section id="login" class="card login-card">
+    <div class="brand-kicker">SOLAR</div>
+    <h1>Processos Internos</h1>
+    <p class="muted">Controle de perdas operacionais</p>
+    <label>E-mail<input id="email" autocomplete="username" placeholder="Digite seu e-mail"></label>
+    <label>Senha<input id="password" autocomplete="current-password" type="password" placeholder="Digite sua senha"></label>
+    <button class="primary" onclick="login()">Entrar</button>
+    <p class="muted small">O acesso exige credenciais válidas. Nenhum usuário é preenchido automaticamente.</p>
+  </section>
+
+  <div id="app" class="hidden">
+    <header>
+      <div>
+        <strong>SOLAR — PROCESSOS INTERNOS</strong>
+        <div class="muted">Módulo de perdas operacionais</div>
+        <div id="user" class="muted"></div>
+      </div>
+      <div class="header-actions">
+        <span id="net" class="status online">Online</span>
+        <button class="btn compact" onclick="logout()">Sair</button>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab active" data-view="registro">Registrar</button>
+      <button class="tab" data-view="historico">Histórico</button>
+      <button class="tab" data-view="reembalagem">Reembalagem</button>
+      <button class="tab gestor-only" data-view="dashboard">Dashboard</button>
+      <button class="tab gestor-only" data-view="admin">Administração</button>
+      <button class="tab" onclick="syncPending()">Sincronizar agora</button>
+    </nav>
+
+    <section id="registro" class="view">
+      <div class="card"><h2>1. Local</h2><div id="locais" class="grid"></div></div>
+      <div class="card">
+        <h2>2. Tipo de ocorrência</h2>
+        <div class="grid">
+          <button class="btn type" data-value="quebra_vasilhame">💥 Quebra de vasilhame</button>
+          <button class="btn type" data-value="queda_produtos">📦 Queda/desabamento de produtos</button>
+        </div>
+        <div id="dupHint" class="muted"></div>
+      </div>
+      <div class="card">
+        <h2 id="productTitle">3. Selecione primeiro o tipo de ocorrência</h2>
+        <select id="productSelect" disabled><option value="">Selecione o tipo acima...</option></select>
+        <button id="scanButton" class="btn hidden" style="margin-top:8px" onclick="scanBarcode()">📷 Escanear código de barras</button>
+        <p id="productHelp" class="muted small"></p>
+      </div>
+      <div class="card">
+        <h2>4. Quantidades</h2>
+        <div class="qty">
+          <label>Boa<input id="boa" type="number" min="0" value="0"></label>
+          <label>Descarte<input id="descarte" type="number" min="0" value="0"></label>
+          <label>Recuperável<input id="recuperavel" type="number" min="0" value="0"></label>
+        </div>
+      </div>
+      <div class="card"><h2>5. Causa</h2><div id="causas" class="grid"></div></div>
+      <button class="primary" onclick="registerIncident()">✅ REGISTRAR</button>
+      <div class="card"><button class="btn hidden" id="samePallet" onclick="samePallet()">Registrar outro produto deste mesmo palete</button></div>
+    </section>
+
+    <section id="historico" class="view hidden"><div class="card"><h2>Histórico</h2><div id="history" class="list"></div></div></section>
+
+    <section id="reembalagem" class="view hidden">
+      <div class="card"><h2>Recuperáveis pendentes</h2><input id="codeSearch" placeholder="Buscar R-047"><button class="btn" onclick="loadRepack()">Buscar/Atualizar</button><div id="repackList" class="list"></div></div>
+    </section>
+
+    <section id="dashboard" class="view hidden">
+      <div class="card"><h2>Resumo</h2><div id="metrics" class="grid"></div><h3>Top locais</h3><div id="topLocais"></div><button class="btn" onclick="downloadExcel()">Baixar Excel de hoje</button></div>
+    </section>
+
+    <section id="admin" class="view hidden">
+      <div class="card">
+        <h2>Administração operacional</h2>
+        <h3>Locais</h3>
+        <div class="inline"><input id="newLocal" placeholder="Novo local"><button class="btn" onclick="addCatalog('locais','newLocal')">Adicionar</button></div>
+        <h3>Causas</h3>
+        <div class="inline"><input id="newCause" placeholder="Nova causa"><button class="btn" onclick="addCatalog('causas','newCause')">Adicionar</button></div>
+        <h3>Tipos de vasilhame</h3>
+        <div class="inline"><input id="newVasilhame" placeholder="Novo tipo de vasilhame"><button class="btn" onclick="addCatalog('vasilhames','newVasilhame')">Adicionar</button></div>
+      </div>
+      <div class="card import-card">
+        <h2>Base corporativa de SKUs</h2>
+        <p>Carregue a planilha Excel/CSV de KPIs da fábrica com todos os códigos de SKU usados em <strong>Queda/desabamento de produtos</strong>.</p>
+        <p class="muted small">O importador procura colunas equivalentes a código/material/SKU, descrição/produto, código de barras/EAN e categoria.</p>
+        <input id="skuFile" type="file" accept=".xlsx,.csv">
+        <div class="inline buttons-row">
+          <button class="primary compact-primary" onclick="uploadSkus()">Importar planilha de SKUs</button>
+          <button class="btn" onclick="downloadSkuTemplate()">Baixar modelo</button>
+        </div>
+        <div id="uploadResult" class="upload-result muted"></div>
+      </div>
+    </section>
+  </div>
+</div>
+<div id="toast" class="toast hidden"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
